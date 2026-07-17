@@ -1,0 +1,100 @@
+name: Build NuGet Packages
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/packages
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build-nuget-packages:
+    name: Build NuGet packages
+    # In principle this job needs the build outputs, however that would cause the upstream reusable workflow
+    # to run twice. Instead, we let the caller workflow handle the dependencies.
+    runs-on: windows-2022
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0 # fetching all, needed to correctly calculate version
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: ./.github/actions/setup-dotnet
+
+      - name: Check for NuGet packages cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nuget-cache
+        with:
+          key: ${{ hashFiles('**/Directory.packages.props', './build/LibraryVersions.g.cs', '**/packages.config' ) }}
+          path: ${{ env.NUGET_PACKAGES }}
+
+      - name: Download Windows Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-windows-2022
+          path: bin/ci-artifacts/bin-windows-2022
+
+      - name: Download Ubuntu x64 Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-ubuntu-22.04
+          path: bin/ci-artifacts/bin-ubuntu-22.04
+
+      - name: Download Ubuntu arm64 Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-ubuntu-22.04-arm
+          path: bin/ci-artifacts/bin-ubuntu-22.04-arm
+
+      - name: Download Alpine x64 Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-alpine-x64
+          path: bin/ci-artifacts/bin-alpine-x64
+
+      - name: Download Alpine arm64 Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-alpine-arm64
+          path: bin/ci-artifacts/bin-alpine-arm64
+
+      - name: Download Mac-OS Artifacts from build job
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bin-macos-14
+          path: bin/ci-artifacts/bin-macos-14
+
+      - name: Build NuGet packages
+        run: ./build.cmd BuildNuGetPackages
+
+      - name: Install dotnet-validate
+        run: dotnet tool install --global dotnet-validate --version 0.0.1-preview.537
+
+      - name: Install Meziantou.Framework.NuGetPackageValidation.Tool
+        run: dotnet tool install --global Meziantou.Framework.NuGetPackageValidation.Tool --version 1.0.30
+
+      - name: Validate NuGet packages
+        shell: pwsh
+        run: |
+          foreach ($file in (Get-ChildItem bin/nuget-artifacts//*.nupkg)) {
+            dotnet validate package local $($file)
+            if (-not ($LASTEXITCODE -eq 0)) {
+              throw "dotnet validate failed for $($file)";
+            }
+            meziantou.validate-nuget-package $($file)
+            if (-not ($LASTEXITCODE -eq 0)) {
+              throw "meziantou.validate-nuget-package validate failed for $($file)";
+            }
+          }
+        
+      - name: Upload NuGet Artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bin-nuget-packages
+          path: bin/nuget-artifacts/

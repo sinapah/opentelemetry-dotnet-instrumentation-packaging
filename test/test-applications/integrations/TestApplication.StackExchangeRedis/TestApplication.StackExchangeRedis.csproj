@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="StackExchange.Redis" VersionOverride="$(LibraryVersion)" Condition=" '$(LibraryVersion)' != '' or '$(TargetFramework)' != 'net462' " />
+    <PackageReference Include="StackExchange.Redis" VersionOverride="2.13.17" Condition=" '$(LibraryVersion)' == '' and '$(TargetFramework)' == 'net462' "/>
+  </ItemGroup>
+
+  <ItemGroup Condition=" '$(TargetFramework)' == 'net462' and ( '$(LibraryVersion)' == '' or $([MSBuild]::VersionGreaterThanOrEquals('$(LibraryVersion)', '2.10.1')) ) ">
+    <!-- Fix MSB3277 for StackExchange.Redis 2.10.1+ -->
+    <PackageReference Include="System.IO.Compression" ExcludeAssets="compile" />
+    <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" ExcludeAssets="compile" />
+  </ItemGroup>
+
+</Project>

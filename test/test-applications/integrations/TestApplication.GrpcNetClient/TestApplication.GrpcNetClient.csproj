@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Condition="'$(TargetFramework)' == 'net462' or ( '$(LibraryVersion)' != '' and $([MSBuild]::VersionLessThanOrEquals('$(LibraryVersion)', '2.54.0')) )" />
+    <PackageReference Include="Grpc.AspNetCore" Condition="'$(TargetFramework)' != 'net462'" VersionOverride="$(LibraryVersion)" />
+    <PackageReference Include="Grpc.Net.Client" VersionOverride="$(LibraryVersion)" />
+    <PackageReference Include="Grpc.Net.Client.Web" Condition="'$(TargetFramework)' == 'net462'" VersionOverride="$(LibraryVersion)" />
+    <PackageReference Include="Grpc.Tools" Condition="'$(TargetFramework)' == 'net462'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Proto\greet.proto" GrpcServices="Client,Server" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\IntegrationTests\Helpers\TcpPortProvider.cs">
+      <Link>TcpPortProvider.cs</Link>
+    </Compile>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+file_format: "1.0"
+
+meter_provider:
+  readers:
+    - periodic:
+        interval: 45000
+        timeout: 15000
+        exporter:
+          otlp_http:
+            endpoint: http://localhost:4318/v1/metrics
+            timeout: 10000
+            compression: gzip
+            temporality_preference: cumulative
+    - periodic:
+        exporter:
+          otlp_grpc:
+            endpoint: http://localhost:4317
+            timeout: 8000
+            compression: none
+            temporality_preference: delta
+    - periodic:
+        exporter:
+          console:
+            temporality_preference: delta
+    - pull:
+        exporter:
+          prometheus:

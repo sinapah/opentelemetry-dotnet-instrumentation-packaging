@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="OpenTelemetry.OpAmp.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\TestApplication.Smoke\Program.cs" />
+    <Compile Include="..\TestApplication.Smoke\SmokeLoggingExtensions.cs" />
+  </ItemGroup>
+
+</Project>

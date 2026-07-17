@@ -1,0 +1,5 @@
+opentelemetry-dotnet-instrumentation (1.16.0-1) UNRELEASED; urgency=medium
+
+  * Initial release. (Closes: #nnnn)  <nnnn is the bug number of your ITP>
+
+ -- Ubuntu <ubuntu@unknown>  Fri, 17 Jul 2026 17:58:22 -0400

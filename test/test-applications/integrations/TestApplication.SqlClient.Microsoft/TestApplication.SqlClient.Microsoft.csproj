@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="$(LibraryVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ValueTuple" Condition="'$(TargetFramework)' == 'net462'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\TestApplication.SqlClient.System\SqlServerScalarCommandExecutor.cs" Link="SqlServerScalarCommandExecutor.cs" />
+  </ItemGroup>
+</Project>
